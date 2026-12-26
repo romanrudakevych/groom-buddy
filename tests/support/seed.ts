@@ -47,6 +47,10 @@ const must = <T>(label: string, r: { data: T; error: { message: string } | null 
   if (r.error || r.data == null) throw new Error(`${label}: ${r.error?.message ?? "no data"}`);
   return r.data as NonNullable<T>;
 };
+/** For writes without `.select()`: supabase-js returns `data: null` on success. */
+const ok = (label: string, r: { error: { message: string } | null }) => {
+  if (r.error) throw new Error(`${label}: ${r.error.message}`);
+};
 
 export function adminClient(): SupabaseClient<Database> {
   const { url, serviceKey } = localSupabase();
@@ -102,7 +106,7 @@ export async function seed(): Promise<Seeded> {
     admin: await ensureUser(db, USERS.admin),
     groomer: await ensureUser(db, USERS.groomer),
   };
-  must(
+  ok(
     "user_roles",
     await db.from("user_roles").upsert(
       [
@@ -126,7 +130,7 @@ export async function seed(): Promise<Seeded> {
       })),
     ),
   );
-  must(
+  ok(
     "shifts",
     await db.from("shifts").upsert(shifts, { onConflict: "groomer_id,week_start,day_of_week" }),
   );
@@ -182,7 +186,7 @@ export async function seed(): Promise<Seeded> {
 
   const ops = must("cash_operations", await db.from("cash_operations").select("id").limit(1));
   if (!ops.length) {
-    must(
+    ok(
       "cash_operations",
       await db
         .from("cash_operations")
