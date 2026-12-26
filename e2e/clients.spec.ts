@@ -8,7 +8,7 @@ test("creates a client together with a new dog", async ({ page }) => {
   const clientName = `E2E Klient ${stamp}`;
   const dogName = `Bobík ${stamp}`;
 
-  await page.goto("/klienti");
+  await page.goto("/klienti?tab=klienti");
   await page.getByRole("button", { name: cs.newClient }).click();
   const dialog = page.getByRole("dialog");
   await field(dialog, cs.name).fill(clientName);

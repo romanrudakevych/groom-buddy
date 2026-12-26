@@ -10,9 +10,11 @@ export const authFile = (role: TestRole) => `e2e/.auth/${role}.json`;
 /** The `Field` wrapper with this label (labels are not linked to their inputs). */
 export function fieldBox(scope: Page | Locator, label: string): Locator {
   const exact = new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\*)?$`);
+  // `has` is matched inside each wrapper, so it must start from the page, not from `scope`.
+  const page = "goto" in scope ? scope : scope.page();
   return scope
     .locator("div.space-y-1")
-    .filter({ has: scope.locator("label").filter({ hasText: exact }) })
+    .filter({ has: page.locator("label").filter({ hasText: exact }) })
     .first();
 }
 
